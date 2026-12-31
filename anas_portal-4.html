@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>ANAS PORTAL</title>
+<style>
+:root{--bg:#0b1117;--panel:#121d26;--line:#263640;--text:#f2f6f7;--muted:#9aabb3;--accent:#9bc6b4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2b34 0,#0b1117 52%);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(760px,calc(100% - 28px));margin:28px auto 60px}
+header{padding:34px 20px;text-align:center;border:1px solid #30434a;border-radius:22px;background:linear-gradient(135deg,#1c3038,#101820);box-shadow:0 18px 50px #0005}
+.eyebrow{font-size:11px;letter-spacing:5px;color:#a8c4b8}.brand{font-size:clamp(29px,7vw,44px);font-weight:900;letter-spacing:2px;margin:8px 0}.tag{color:#b3c1c4;font-size:14px}.rule{width:54px;height:3px;background:var(--accent);margin:20px auto 0;border-radius:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 2px 15px}.top h2{font-size:21px;margin:0}.top p{font-size:12px;color:var(--muted);margin:6px 0 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700}.manage{background:#20343a;color:#e5f1eb;border:1px solid #38534d}.cards{display:flex;flex-direction:column;align-items:center;gap:12px}
+.card{display:block;width:min(78%,420px);text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);transition:.2s}.card:hover{border-color:#6e9d89;transform:translateY(-2px)}.card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#1b2b32}.cardbody{display:none}.empty{border:1px dashed #40515a;border-radius:14px;padding:25px;text-align:center;color:var(--muted)}
+.admin{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:17px;background:#111b23}.admin[hidden]{display:none}.adminhead{display:flex;justify-content:space-between;align-items:center}.admin h2{margin:0;font-size:19px}.hint{color:var(--muted);font-size:12px;line-height:1.7}.formcard{border:1px solid var(--line);border-radius:13px;padding:14px;margin:13px 0;background:#0e171e}.formcard strong{display:block;margin-bottom:8px}.formcard label{display:block;color:#b9c7cb;font-size:12px;margin:10px 0 5px}.formcard input,.siteinput{width:100%;padding:12px;border-radius:9px;border:1px solid #344650;background:#0a1218;color:white;font:inherit;direction:auto}.formcard input:focus,.siteinput:focus{outline:2px solid #6e9d89;outline-offset:1px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary{background:#a4cbb8;color:#102019}.secondary{background:#23333c;color:#eaf1f3;border:1px solid #3b4d57}.danger{background:#48282a;color:#ffdfe0;border:1px solid #704044}.wide{width:100%;margin-top:10px}.notice{font-size:12px;color:#a8b9bd;line-height:1.7;margin-top:14px}
+footer{text-align:center;color:#71838b;font-size:11px;margin-top:25px}
+@media(max-width:480px){.wrap{margin-top:14px}.card{width:82%}.card img{aspect-ratio:16/9}.top h2{font-size:18px}.manage{padding:10px;font-size:12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<div class="eyebrow">WELCOME TO</div>
+<div class="brand" id="siteTitle">ANAS PORTAL</div>
+<div class="tag">وجهتك الرقمية لجميع الخدمات والأقسام</div>
+<div class="rule"></div>
+</header>
+<section class="top"><div><h2>استكشف الأقسام</h2><p>اختر القسم للانتقال إلى الرابط الخاص به</p></div><button class="manage" id="manageBtn">⚙ إدارة الموقع</button></section>
+<section class="cards" id="cards" aria-live="polite"></section>
+<section class="admin" id="admin" hidden>
+<div class="adminhead"><h2>إدارة الموقع</h2><button class="secondary" id="closeBtn">إغلاق ✕</button></div>
+<p class="hint">غيّر اسم القسم ورابطه وصورته. استخدم رابط صورة مباشر يبدأ بـ https://، ورابط القسم الذي تريد فتحه عند الضغط.</p>
+<div id="editor"></div>
+<button class="primary wide" id="addBtn">＋ إضافة قسم جديد</button>
+<label class="hint" for="siteName">اسم الموقع</label>
+<input class="siteinput" id="siteName" value="ANAS PORTAL">
+<div class="row"><button class="primary" id="saveBtn">حفظ التعديلات</button><button class="secondary" id="resetBtn">استعادة الأقسام الافتراضية</button></div>
+<p class="notice">يتم حفظ التعديلات في هذا المتصفح تلقائياً عند الضغط على «حفظ التعديلات». إذا فتحت الموقع من جهاز أو متصفح آخر فلن تنتقل التعديلات إليه تلقائياً.</p>
+</section>
+<footer>ANAS PORTAL · جميع الحقوق محفوظة</footer>
+</main>
+<script>
+const KEY='anas_portal_v1';
+const defaults=[
+ {name:'التقنية',url:'https://example.com',img:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85'},
+ {name:'الأعمال',url:'https://example.com',img:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85'},
+ {name:'الخدمات',url:'https://example.com',img:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85'}
+];
+let data=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.items))return x}catch(e){}return {title:'ANAS PORTAL',items:structuredClone(defaults)}}
+const $=id=>document.getElementById(id);
+function safeUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:null}catch(e){return null}}
+function render(){
+ $('siteTitle').textContent=data.title||'ANAS PORTAL';
+ const box=$('cards');box.innerHTML='';
+ if(!data.items.length){box.innerHTML='<div class="empty">لا توجد أقسام حالياً. افتح إدارة الموقع لإضافة قسم جديد.</div>';return}
+ data.items.forEach(item=>{
+  const url=safeUrl(item.url);
+  const a=document.createElement('a');a.className='card';a.href=url||'#';
+  if(url){a.target='_blank';a.rel='noopener noreferrer'}else{a.addEventListener('click',e=>{e.preventDefault();alert('هذا القسم لا يحتوي على رابط صحيح. أضف الرابط من إدارة الموقع.')})}
+  const img=document.createElement('img');img.src=safeUrl(item.img)||'';img.alt=item.name||'صورة القسم';img.loading='lazy';img.onerror=()=>{img.style.display='none'};
+  a.append(img);box.append(a);
+ });
+}
+function editor(){
+ const box=$('editor');box.innerHTML='';
+ data.items.forEach((item,i)=>{
+  const card=document.createElement('div');card.className='formcard';
+  const title=document.createElement('strong');title.textContent='القسم '+(i+1);card.append(title);
+  [['اسم القسم','name','مثال: المتجر الإلكتروني'],['رابط الانتقال','url','https://example.com'],['رابط الصورة','img','https://example.com/image.jpg']].forEach(([label,key,placeholder])=>{
+   const l=document.createElement('label');l.textContent=label;
+   const input=document.createElement('input');input.value=item[key]||'';input.placeholder=placeholder;input.type='text';input.addEventListener('input',()=>item[key]=input.value);
+   card.append(l,input);
+  });
+  const del=document.createElement('button');del.className='danger';del.textContent='حذف هذا القسم';del.style.marginTop='12px';del.addEventListener('click',()=>{if(confirm('هل تريد حذف هذا القسم؟')){data.items.splice(i,1);editor();render()}});card.append(del);box.append(card);
+ });
+}
+$('manageBtn').addEventListener('click',()=>{$('admin').hidden=false;$('siteName').value=data.title;editor();$('admin').scrollIntoView({behavior:'smooth',block:'start'})});
+$('closeBtn').addEventListener('click',()=>{$('admin').hidden=true});
+$('addBtn').addEventListener('click',()=>{data.items.push({name:'قسم جديد',url:'',img:''});editor();render()});
+$('saveBtn').addEventListener('click',()=>{
+ data.title=$('siteName').value.trim()||'ANAS PORTAL';
+ for(const item of data.items){if(item.url&&!safeUrl(item.url)){alert('يوجد رابط قسم غير صحيح. تأكد أنه يبدأ بـ https:// أو http://');return}if(item.img&&!safeUrl(item.img)){alert('يوجد رابط صورة غير صحيح. تأكد أنه يبدأ بـ https:// أو http://');return}}
+ try{localStorage.setItem(KEY,JSON.stringify(data));render();alert('تم حفظ التعديلات بنجاح على هذا المتصفح.')}catch(e){alert('تعذر الحفظ. قد تكون مساحة التخزين ممتلئة.')}
+});
+$('resetBtn').addEventListener('click',()=>{if(confirm('استعادة الأقسام الافتراضية؟ سيتم استبدال تعديلاتك الحالية.')){data={title:'ANAS PORTAL',items:structuredClone(defaults)};localStorage.removeItem(KEY);$('siteName').value=data.title;editor();render()}});
+render();
+</script>
+</body>
+</html>
